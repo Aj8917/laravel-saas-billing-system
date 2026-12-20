@@ -13,6 +13,7 @@ const ProInvoice = () => {
   const [customerName, setCustomerName] = useState('');
   const [customerMobile, setCustomerMobile] = useState('');
   const [errors, setErrors] = useState({});
+  const [isTaxIncluded, setIsTaxIncluded] = useState(true);
 
   // Fetch product options
   useEffect(() => {
@@ -128,6 +129,7 @@ const ProInvoice = () => {
     const payload = {
       customerName: customerName,
       customerMobile: customerMobile,
+      includeTax: isTaxIncluded,
       products: invoiceProducts.map(p => ({
         uuid: p.uuid,
         quantity: p.quantity,
@@ -162,7 +164,7 @@ const ProInvoice = () => {
       subTotal += quantity * price;
     });
 
-    const tax = +(subTotal * 0.18).toFixed(2);  // 18% GST
+    const tax = isTaxIncluded ? +(subTotal * 0.18).toFixed(2) : 0;
     const total = +(subTotal + tax).toFixed(2);
 
     return {
@@ -345,7 +347,21 @@ const ProInvoice = () => {
               ))}
               {/* Invoice Summary */}
               <div className="invoice-summary p-3 mb-4 border rounded bg-light">
-                <h5 className="mb-3">Invoice Summary</h5>
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <h5 className="mb-0">Invoice Summary</h5>
+                  <div className="form-check form-switch">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      id="includeTaxToggle"
+                      checked={isTaxIncluded}
+                      onChange={(e) => setIsTaxIncluded(e.target.checked)}
+                    />
+                    <label className="form-check-label" htmlFor="includeTaxToggle">
+                      Include tax (18%)
+                    </label>
+                  </div>
+                </div>
                 {(() => {
                   const { subTotal, tax, total } = calculateTotals();
                   return (

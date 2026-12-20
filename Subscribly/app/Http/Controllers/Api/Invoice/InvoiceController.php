@@ -183,7 +183,9 @@ class InvoiceController extends Controller
             'products.*.quantity' => 'required|numeric|min:1',
             'products.*.product_attribute_ids' => 'nullable|array',
             'products.*.product_attribute_ids.*' => 'integer|exists:variant_attributes,id',
+            'includeTax' => 'sometimes|boolean',
         ]);
+        $includeTax = $validated['includeTax'] ?? true;
 
         DB::beginTransaction();
 
@@ -254,7 +256,7 @@ class InvoiceController extends Controller
 
                 $price = $offer->price;
                 $lineTotal = $quantity * $price;
-                $taxTotal = round($lineTotal * 0.18, 2);
+                $taxTotal = $includeTax ? round($lineTotal * 0.18, 2) : 0;
                 $total = round($lineTotal + $taxTotal, 2);
 
                 $invoice = ProInvoice::create([
