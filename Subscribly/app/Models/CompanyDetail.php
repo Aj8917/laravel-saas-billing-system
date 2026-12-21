@@ -10,6 +10,7 @@ class CompanyDetail extends Model
         'tenant_id',
         'address',
         'businessType',
+        'taxType',
         'city',
         'gstin',
         'industry',

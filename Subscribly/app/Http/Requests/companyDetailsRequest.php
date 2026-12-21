@@ -40,6 +40,7 @@ class companyDetailsRequest extends FormRequest
             'tenant_id' => 'required|exists:tenants,id',
             'address' => 'required|string|max:255',
             'businessType' => 'required|string|max:255',
+            'taxType' => 'required|string|in:gst,vat,no_tax,other',
             'city' => 'required|string|max:100',
             'gstin' => [
                 

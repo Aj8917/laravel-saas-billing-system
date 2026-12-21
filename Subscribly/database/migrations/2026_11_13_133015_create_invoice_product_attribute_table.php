@@ -10,6 +10,10 @@ return new class extends Migration {
      */
     public function up(): void
     {
+        if (Schema::hasTable('pro_invoice_product_attribute')) {
+            return;
+        }
+
         Schema::create('pro_invoice_product_attribute', function (Blueprint $table) {
             $table->id();
 
@@ -37,6 +41,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('invoice_product_attribute');
+        Schema::dropIfExists('pro_invoice_product_attribute');
     }
 };

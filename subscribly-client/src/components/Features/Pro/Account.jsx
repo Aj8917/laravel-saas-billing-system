@@ -190,6 +190,18 @@ const Account = () => {
                                                 </div>
 
                                                 <div className="field-row">
+                                                    <span className="label">Tax Type:</span>
+                                                    <span className="value">
+                                                        {{
+                                                            gst: 'GST',
+                                                            vat: 'VAT',
+                                                            no_tax: 'No Tax',
+                                                            other: 'Other',
+                                                        }[company.taxType] || '-'}
+                                                    </span>
+                                                </div>
+
+                                                <div className="field-row">
                                                     <span className="label">PAN:</span>
                                                     <span className="value">
                                                         {company.pan}

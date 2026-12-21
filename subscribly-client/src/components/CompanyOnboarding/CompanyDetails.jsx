@@ -7,6 +7,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 const CompanyDetails = () => {
   const [formData, setFormData] = useState({
     businessType: '',
+    taxType: '',
     industry: '',
     gstin: '',
     pan: '',
@@ -133,6 +134,26 @@ const CompanyDetails = () => {
             </select>
             <label htmlFor="businessType">Business Type</label>
             {errors.businessType && <div className="error-text">{errors.businessType[0]}</div>}
+          </div>
+
+          {/* Tax Type */}
+          <div className="form-floating-label mb-4">
+            <select
+              id="taxType"
+              name="taxType"
+              className={`form-input ${errors.taxType ? 'is-valid' : ''}`}
+              value={formData.taxType}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select Tax Type</option>
+              <option value="gst">GST</option>
+              <option value="vat">VAT</option>
+              <option value="no_tax">No Tax</option>
+              <option value="other">Other</option>
+            </select>
+            <label htmlFor="taxType">Tax Type</label>
+            {errors.taxType && <div className="error-text">{errors.taxType[0]}</div>}
           </div>
 
           {/* Industry */}

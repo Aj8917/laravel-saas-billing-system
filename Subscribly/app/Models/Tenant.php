@@ -49,6 +49,7 @@ class Tenant extends Model
         return [
             'business_name' => $this->business_name,
             'address' => $this->companyDetails?->address,//nullsafe
+            'taxType' => $this->companyDetails?->taxType,
             'gstin' => $this->companyDetails?->gstin,
             'pan' => $this->companyDetails?->pan,
             'pincode' => $this->companyDetails?->pincode,
