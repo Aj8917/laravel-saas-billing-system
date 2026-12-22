@@ -33,6 +33,13 @@ class companyDetailsRequest extends FormRequest
                 'tenant_id' => null,
             ]);
         }
+
+        if ($this->taxType !== 'gst') {
+            $this->merge([
+                'gstin' => null,
+            ]);
+        }
+
     }
     public function rules(): array
     {
@@ -43,8 +50,10 @@ class companyDetailsRequest extends FormRequest
             'taxType' => 'required|string|in:gst,vat,no_tax,other',
             'city' => 'required|string|max:100',
             'gstin' => [
-                
+                'required_if:taxType,gst',
+                'nullable',
                 'string',
+                'size:15',
                 'max:15',
                 'unique:company_details,gstin',
                 'regex:/^[A-Za-z0-9]+$/', // Alphanumeric only
@@ -65,6 +74,8 @@ class companyDetailsRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'gstin.required_if' => 'GSTIN is required when tax type is GST.',
+            'gstin.size' => 'The GSTIN must be exactly 15 characters.',
             'gstin.regex' => 'The GSTIN must not contain special characters.',
             'pan.regex' => 'The PAN must not contain special characters.',
         ];

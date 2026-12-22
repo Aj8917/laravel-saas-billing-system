@@ -14,6 +14,8 @@ const Account = () => {
     const [confirmPassword, setConfirmPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
+    const [taxPercentage, setTaxPercentage] = useState('');
+    const [taxPercentageError, setTaxPercentageError] = useState('');
     const plan = useSelector((state) => state.auth.plan);
     const [subVendors, setSubVendors] = useState([]);
 
@@ -25,6 +27,11 @@ const Account = () => {
                 const details = response.data.details;
 
                 setCompany(details);
+                if (details.taxType !== 'no_tax' && details.taxPercentage != null) {
+                    setTaxPercentage(String(details.taxPercentage));
+                } else {
+                    setTaxPercentage('');
+                }
 
                 setSubVendors(
                     details?.subVendors
@@ -42,6 +49,45 @@ const Account = () => {
     useEffect(() => {
         fetchCompanyDetails();
     }, []);
+
+    const handleTaxPercentageSubmit = asyncHandler(async (e) => {
+        e.preventDefault();
+        const percentage = Number(taxPercentage);
+
+        if (
+            taxPercentage === ''
+            || !/^\d+$/.test(taxPercentage)
+            || Number.isNaN(percentage)
+            || percentage < 0
+            || percentage > 100
+        ) {
+            setTaxPercentageError('Enter a whole number between 0 and 100.');
+            return;
+        }
+
+        try {
+            setLoading(true);
+            setTaxPercentageError('');
+            const response = await axiosAuth.patch('/company-details/tax-percentage', {
+                taxPercentage: percentage,
+            });
+
+            setCompany((prev) => ({
+                ...prev,
+                taxPercentage: response.data.taxPercentage,
+            }));
+            setTaxPercentage(String(response.data.taxPercentage));
+            messageHandler(response.data.success, 'success');
+        } catch (error) {
+            setTaxPercentageError(
+                error.response?.data?.errors?.taxPercentage?.[0]
+                || error.response?.data?.message
+                || 'Unable to update tax percentage.'
+            );
+        } finally {
+            setLoading(false);
+        }
+    });
 
     const handleSubmit = asyncHandler(async (e) => {
         e.preventDefault();
@@ -148,7 +194,7 @@ const Account = () => {
                         {/* Top Section */}
                         <Row className="justify-content-start mt-4">
                             {/* Company Details */}
-                            <Col md={5} sm={12} className="mb-4">
+                            <Col md={4} sm={12} className="mb-4">
                                 <Card className="company-card shadow-lg rounded-4 p-4 h-100">
                                     <Card.Body>
                                         <i className="bi bi-buildings"></i>
@@ -182,12 +228,14 @@ const Account = () => {
                                                     </span>
                                                 </div>
 
-                                                <div className="field-row">
-                                                    <span className="label">GSTIN:</span>
-                                                    <span className="value">
-                                                        {company.gstin}
-                                                    </span>
-                                                </div>
+                                                {company.taxType === 'gst' && company.gstin && (
+                                                    <div className="field-row">
+                                                        <span className="label">GSTIN:</span>
+                                                        <span className="value">
+                                                            {company.gstin}
+                                                        </span>
+                                                    </div>
+                                                )}
 
                                                 <div className="field-row">
                                                     <span className="label">Tax Type:</span>
@@ -220,8 +268,64 @@ const Account = () => {
                                 </Card>
                             </Col>
 
+                            {company?.taxType !== 'no_tax' && (
+                                <Col md={3} sm={12} className="mb-4">
+                                    <Card className="shadow-lg border-0 rounded-4 p-4 h-100">
+                                        <Card.Body>
+                                            <i className="bi bi-percent fs-4 text-primary"></i>
+                                            <h5 className="card-title mb-3 mt-2">Tax Configuration</h5>
+                                            <p className="text-muted small mb-3">
+                                                Set the percentage applied to invoices.
+                                            </p>
+                                            <form onSubmit={handleTaxPercentageSubmit}>
+                                                <label htmlFor="taxPercentage" className="form-label fw-semibold">
+                                                    Tax Percentage
+                                                </label>
+                                                <div className="input-group mb-2">
+                                                    <input
+                                                        id="taxPercentage"
+                                                        type="number"
+                                                        inputMode="numeric"
+                                                        min="0"
+                                                        max="100"
+                                                        step="1"
+                                                        className={`form-control ${taxPercentageError ? 'is-invalid' : ''}`}
+                                                        value={taxPercentage}
+                                                        onChange={(e) => {
+                                                            setTaxPercentage(e.target.value);
+                                                            setTaxPercentageError('');
+                                                        }}
+                                                        required
+                                                    />
+                                                    <span className="input-group-text">%</span>
+                                                </div>
+                                                {taxPercentageError && (
+                                                    <div className="text-danger small mb-2">
+                                                        {taxPercentageError}
+                                                    </div>
+                                                )}
+                                                <button
+                                                    type="submit"
+                                                    className="btn btn-primary w-100"
+                                                    disabled={loading}
+                                                >
+                                                    {loading ? (
+                                                        <>
+                                                            <Spinner animation="border" size="sm" className="me-2" />
+                                                            Saving...
+                                                        </>
+                                                    ) : (
+                                                        'Save Tax Percentage'
+                                                    )}
+                                                </button>
+                                            </form>
+                                        </Card.Body>
+                                    </Card>
+                                </Col>
+                            )}
+
                             {/* Add User */}
-                            <Col md={7} sm={12} className="mb-4">
+                            <Col md={company?.taxType !== 'no_tax' ? 5 : 8} sm={12} className="mb-4">
                                 <Card className="shadow-lg border-0 rounded-4 p-4 khakibg h-100">
                                     <Card.Body>
                                         <div className="signup-box">

@@ -8,6 +8,7 @@ const ProInvoicePrint = () => {
   const [invoice, setInvoice] = useState([]);
   const [customer, setCustomer] = useState({ name: '', mobile: '' });
   const [loading, setLoading] = useState(true);
+  const [taxPercentage, setTaxPercentage] = useState(0);
 
   useEffect(() => {
     const fetchInvoice = async () => {
@@ -18,13 +19,17 @@ const ProInvoicePrint = () => {
 
       try {
          const  response = await axiosAuth.get(`/pro-invoice/${invoiceNo}`);
+         const companyResponse = await axiosAuth.get('/company-details');
          // console.log(response);
           // Set customer and invoice data
         setCustomer(response.data.customer || { name: '', mobile: '' });
         setInvoice(response.data.invoice || []);
+        setTaxPercentage(Number(companyResponse.data.details?.taxPercentage || 0));
       } catch (err) {
-        // console.error('Failed to load invoice:', err);
-        messageHandler(`"Failed to load invoice:"${err.response.data.errors}`,'error');
+        messageHandler(
+          err.response?.data?.message || 'Failed to load invoice.',
+          'error'
+        );
       } finally {
         setLoading(false);
       }
@@ -48,8 +53,7 @@ const ProInvoicePrint = () => {
         allsubtotal += Number(item.subtotal); // make sure subtotal is a number
     });
 
-    const taxRate = 0.18;
-    const totaltax = allsubtotal * taxRate;
+    const totaltax = invoice.reduce((sum, item) => sum + Number(item.tax_total || 0), 0);
     const Finaltotal = allsubtotal + totaltax;
   
     return (
@@ -122,7 +126,7 @@ const ProInvoicePrint = () => {
 
             <div className="invoice__totals">
                 <p><strong>Subtotal:</strong> ${allsubtotal.toFixed(2)}</p>
-                <p><strong>Tax (18%):</strong> ${totaltax.toFixed(2)}</p>
+                <p><strong>Tax ({taxPercentage}%):</strong> ${totaltax.toFixed(2)}</p>
                 <p><strong>Total:</strong> ${Number(Finaltotal).toFixed(2)}</p>
             </div>
             <button onClick={() => window.print()} className="invoice__print-button">Print Invoice</button>

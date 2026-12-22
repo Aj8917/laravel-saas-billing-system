@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+ import { useEffect, useState } from 'react';
 import asyncHandler from '../../util/asyncHandler';
 import messageHandler from '../../util/messageHandler';
 import axios from 'axios';
@@ -29,11 +29,13 @@ const CompanyDetails = () => {
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+      ...(name === 'taxType' && value !== 'gst' ? { gstin: '' } : {}),
     }));
 
     setErrors((prev) => ({
       ...prev,
       [name]: null,
+      ...(name === 'taxType' && value !== 'gst' ? { gstin: null } : {}),
     }));
   };
 
@@ -78,6 +80,14 @@ const CompanyDetails = () => {
     e.preventDefault();
 
     try {
+      if (formData.taxType === 'gst') {
+        if (!/^[A-Za-z0-9]{15}$/.test(formData.gstin)) {
+          setErrors({ gstin: ['GSTIN must be exactly 15 alphanumeric characters.'] });
+          messageHandler('GSTIN must be exactly 15 alphanumeric characters.', 'error');
+          return;
+        }
+      }
+
       const tenant_id = localStorage.getItem('tenantId');
 
       if (!tenant_id) {
@@ -89,6 +99,10 @@ const CompanyDetails = () => {
         ...formData,
         tenant_id,
       };
+
+      if (formData.taxType !== 'gst') {
+        delete payload.gstin;
+      }
 
       await axios.post('/company-details', payload);
 
@@ -172,19 +186,26 @@ const CompanyDetails = () => {
           </div>
 
           {/* GSTIN */}
-          <div className="form-floating-label mb-4">
-            <input
-              type="text"
-              id="gstin"
-              name="gstin"
-              maxLength={15}
-              className={`form-input ${errors.gstin ? 'is-valid' : ''}`}
-              value={formData.gstin}
-              onChange={handleChange}
-            />
-            <label htmlFor="gstin">GSTIN</label>
-            {errors.gstin && <div className="error-text">{errors.gstin[0]}</div>}
-          </div>
+          {formData.taxType === 'gst' && (
+            <div className="form-floating-label mb-4">
+              <input
+                type="text"
+                id="gstin"
+                name="gstin"
+                minLength={15}
+                maxLength={15}
+                pattern="[A-Za-z0-9]{15}"
+                title="GSTIN must be exactly 15 alphanumeric characters"
+                className={`form-input ${errors.gstin ? 'is-valid' : ''}`}
+                value={formData.gstin}
+                onChange={handleChange}
+                required
+              />
+              <label htmlFor="gstin">GSTIN</label>
+              {errors.gstin && <div className="error-text">{errors.gstin[0]}</div>}
+            </div>
+          )}
+
 
           {/* PAN */}
           <div className="form-floating-label mb-4">

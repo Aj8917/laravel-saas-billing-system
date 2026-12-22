@@ -178,6 +178,39 @@ class UserController extends Controller
         return response()->json(['success' => 'Plan selected successfully'], 200);
     }//planselection
 
+    public function updateTaxPercentage(Request $request)
+    {
+        $validated = $request->validate([
+            'taxPercentage' => ['required', 'integer', 'min:0', 'max:100'],
+        ]);
+
+        $company = CompanyDetail::where('tenant_id', Auth::user()->tenant_id)->first();
+
+        if (!$company) {
+            return response()->json([
+                'message' => 'Company details not found.',
+            ], 404);
+        }
+
+        if ($company->taxType === 'no_tax') {
+            $company->update(['taxPercentage' => 0]);
+
+            return response()->json([
+                'success' => 'No tax is applicable.',
+                'taxPercentage' => 0,
+            ]);
+        }
+
+        $company->update([
+            'taxPercentage' => $validated['taxPercentage'],
+        ]);
+
+        return response()->json([
+            'success' => 'Tax percentage updated successfully.',
+            'taxPercentage' => (float) $company->taxPercentage,
+        ]);
+    }
+
     public function companyDetails(CompanyDetailsRequest $request)
     {
         DB::beginTransaction();

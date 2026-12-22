@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import asyncHandler from '../../../util/asyncHandler';
 import messageHandler from '../../../util/messageHandler';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +12,19 @@ const Invoice = () => {
         { productName: '', quantity: 1, price: '' }
     ]);
     const [errors, setErrors] = useState({});
+    const [taxPercentage, setTaxPercentage] = useState(0);
+
+    useEffect(() => {
+        const fetchCompanyDetails = async () => {
+            try {
+                const response = await axiosAuth.get('/company-details');
+                setTaxPercentage(Number(response.data.details?.taxPercentage || 0));
+            } catch (error) {
+                setTaxPercentage(0);
+            }
+        };
+        fetchCompanyDetails();
+    }, []);
 
     const handleProductChange = (index, field, value) => {
         const updatedProducts = [...products];
@@ -103,7 +116,7 @@ const Invoice = () => {
             subTotal += quantity * price;
         });
 
-        const tax = +(subTotal * 0.18).toFixed(2);  // 18% GST
+        const tax = +(subTotal * (taxPercentage / 100)).toFixed(2);
         const total = +(subTotal + tax).toFixed(2);
 
         return {
@@ -253,7 +266,7 @@ const Invoice = () => {
                                                 <strong>₹ {subTotal}</strong>
                                             </div>
                                             <div className="d-flex justify-content-between">
-                                                <span>Tax (18%):</span>
+                                                <span>Tax ({taxPercentage}%):</span>
                                                 <strong>₹ {tax}</strong>
                                             </div>
                                             <hr />

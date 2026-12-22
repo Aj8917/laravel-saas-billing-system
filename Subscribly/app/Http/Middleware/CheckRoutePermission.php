@@ -29,6 +29,7 @@ class CheckRoutePermission
             'signup',
             'subscriptions',
             'company-details',
+            'company-details/tax-percentage',
             'dashboard-details',
             'countries',
             'states',

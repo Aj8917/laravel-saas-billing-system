@@ -9,6 +9,7 @@ const InvoicePrint = () => {
     const [customerName, setCustomerName] = useState('');
     const [customerMobile, setCustomerMobile] = useState('');
     const [loading, setLoading] = useState(true);
+    const [taxPercentage, setTaxPercentage] = useState(0);
 
 
     useEffect(() => {
@@ -19,10 +20,12 @@ const InvoicePrint = () => {
             }
             try {
                 const response = await axiosAuth.get(`/invoice/${invoiceNo}`);
+                const companyResponse = await axiosAuth.get('/company-details');
                  //console.log(response.data.customer);
                 setCustomerName(response.data.customer.name);
                 setCustomerMobile(response.data.customer.mobile);
                 setInvoice(response.data.invoice);
+                setTaxPercentage(Number(companyResponse.data.details?.taxPercentage || 0));
               
             } catch (err) {
                 messageHandler('Failed to load invoice.', 'error');
@@ -45,8 +48,7 @@ const InvoicePrint = () => {
         allsubtotal += Number(item.subtotal); // make sure subtotal is a number
     });
 
-    const taxRate = 0.18;
-    const totaltax = allsubtotal * taxRate;
+    const totaltax = invoice.reduce((sum, item) => sum + Number(item.tax_total || 0), 0);
     const Finaltotal = allsubtotal + totaltax;
 
 
@@ -104,7 +106,7 @@ const InvoicePrint = () => {
 
             <div className="invoice__totals">
                 <p><strong>Subtotal:</strong> ${allsubtotal.toFixed(2)}</p>
-                <p><strong>Tax (18%):</strong> ${totaltax.toFixed(2)}</p>
+                <p><strong>Tax ({taxPercentage}%):</strong> ${totaltax.toFixed(2)}</p>
                 <p><strong>Total:</strong> ${Number(Finaltotal).toFixed(2)}</p>
             </div>
             <button onClick={() => window.print()} className="invoice__print-button">Print Invoice</button>

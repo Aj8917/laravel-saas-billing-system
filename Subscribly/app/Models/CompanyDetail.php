@@ -11,6 +11,7 @@ class CompanyDetail extends Model
         'address',
         'businessType',
         'taxType',
+        'taxPercentage',
         'city',
         'gstin',
         'industry',

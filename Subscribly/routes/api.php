@@ -25,6 +25,7 @@ Route::controller(UserController::class)->group(function () {
     Route::post('/subscriptions', 'planSelection');
     Route::get('/company-details', 'fetchComapnyDetails');
     Route::post('/company-details', 'companyDetails');
+    Route::patch('/company-details/tax-percentage', 'updateTaxPercentage')->middleware('auth:sanctum');
     Route::get('/dashboard-details', 'dashboardDetails');
     Route::get('/admin-dashboard-details', 'adminDashboardDetails')->middleware(['auth:sanctum', 'user.expired']);
     Route::post('/sub-vendors', 'addSubVendor')->middleware(['auth:sanctum', 'user.expired']);

@@ -14,6 +14,7 @@ const ProInvoice = () => {
   const [customerMobile, setCustomerMobile] = useState('');
   const [errors, setErrors] = useState({});
   const [isTaxIncluded, setIsTaxIncluded] = useState(true);
+  const [taxPercentage, setTaxPercentage] = useState(0);
 
   // Fetch product options
   useEffect(() => {
@@ -39,6 +40,18 @@ const ProInvoice = () => {
         setProductOptions(formatted);
       }
     })();
+  }, []);
+
+  useEffect(() => {
+    const fetchCompanyDetails = async () => {
+      try {
+        const response = await axiosAuth.get('/company-details');
+        setTaxPercentage(Number(response.data.details?.taxPercentage || 0));
+      } catch (error) {
+        setTaxPercentage(0);
+      }
+    };
+    fetchCompanyDetails();
   }, []);
 
   const handleProductSelect = (index, selectedOption) => {
@@ -164,7 +177,7 @@ const ProInvoice = () => {
       subTotal += quantity * price;
     });
 
-    const tax = isTaxIncluded ? +(subTotal * 0.18).toFixed(2) : 0;
+    const tax = isTaxIncluded ? +(subTotal * (taxPercentage / 100)).toFixed(2) : 0;
     const total = +(subTotal + tax).toFixed(2);
 
     return {
@@ -358,7 +371,7 @@ const ProInvoice = () => {
                       onChange={(e) => setIsTaxIncluded(e.target.checked)}
                     />
                     <label className="form-check-label" htmlFor="includeTaxToggle">
-                      Include tax (18%)
+                      Include tax ({taxPercentage}%)
                     </label>
                   </div>
                 </div>
@@ -371,7 +384,7 @@ const ProInvoice = () => {
                         <strong>₹ {subTotal}</strong>
                       </div>
                       <div className="d-flex justify-content-between">
-                        <span>Tax (18%):</span>
+                        <span>Tax ({taxPercentage}%):</span>
                         <strong>₹ {tax}</strong>
                       </div>
                       <hr />

@@ -50,6 +50,7 @@ class Tenant extends Model
             'business_name' => $this->business_name,
             'address' => $this->companyDetails?->address,//nullsafe
             'taxType' => $this->companyDetails?->taxType,
+            'taxPercentage' => $this->companyDetails?->taxPercentage,
             'gstin' => $this->companyDetails?->gstin,
             'pan' => $this->companyDetails?->pan,
             'pincode' => $this->companyDetails?->pincode,

@@ -109,9 +109,12 @@ class InvoiceController extends Controller
     {
 
         try {
-            // $invoice_no = decrypt($encryptedNo);
+            $user = Auth::user();
+            $tenantUserIds = $user->tenant->users()->pluck('id');
+
             $invoice = BasicInvoice::with('customer:id,name,mobile') //  Include 'id'
                 ->where('invoice_no', $encryptedNo)
+                ->whereIn('vendor_id', $tenantUserIds)
                 ->select(
                     'product_name',
                     'sell_quantity',
@@ -124,6 +127,11 @@ class InvoiceController extends Controller
                     'cust_id' //  Also include the foreign key!
                 )
                 ->get();
+
+            if ($invoice->isEmpty()) {
+                return response()->json(['message' => 'Invoice not found.'], 404);
+            }
+
             $customer = $invoice->first()->customer;
             return response()->json(['customer' => $customer, 'invoice' => $invoice]);
         } catch (\Exception $e) {
@@ -186,6 +194,8 @@ class InvoiceController extends Controller
             'includeTax' => 'sometimes|boolean',
         ]);
         $includeTax = $validated['includeTax'] ?? true;
+        $taxPercentage = (float) ($tenant->companyDetails?->taxPercentage ?? 0);
+        $taxRate = $taxPercentage / 100;
 
         DB::beginTransaction();
 
@@ -256,7 +266,7 @@ class InvoiceController extends Controller
 
                 $price = $offer->price;
                 $lineTotal = $quantity * $price;
-                $taxTotal = $includeTax ? round($lineTotal * 0.18, 2) : 0;
+                $taxTotal = $includeTax ? round($lineTotal * $taxRate, 2) : 0;
                 $total = round($lineTotal + $taxTotal, 2);
 
                 $invoice = ProInvoice::create([
@@ -338,11 +348,19 @@ class InvoiceController extends Controller
 
 
         try {
-            // $invoice_no = decrypt($encryptedNo);
+            $user = Auth::user();
+            $vendorId = $user->parent_id ? $user->parent_id : $user->id;
 
             $invoice = ProInvoice::with(['offer.variant.product', 'Customer'])
                 ->where('invoice_no', $invoice_no)
+                ->whereHas('offer', function ($query) use ($vendorId) {
+                    $query->where('vendor_id', $vendorId);
+                })
                 ->get(); // no select for product_name
+
+            if ($invoice->isEmpty()) {
+                return response()->json(['message' => 'Invoice not found.'], 404);
+            }
 
             // Use toArray() to get computed product_name
             $invoiceArray = $invoice->map(fn($inv) => $inv->toArray());
